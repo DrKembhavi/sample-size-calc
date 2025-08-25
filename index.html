@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Research Sample Size Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 600px;
+        }
+
+        .calculator-section {
+            padding: 40px;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .results-section {
+            padding: 40px;
+            background: #f8f9fa;
+        }
+
+        .study-type-selector {
+            margin-bottom: 30px;
+        }
+
+        .study-type-selector label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .study-type-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .study-btn {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .study-btn:hover {
+            border-color: #4facfe;
+            background: #f0f8ff;
+        }
+
+        .study-btn.active {
+            border-color: #4facfe;
+            background: #4facfe;
+            color: white;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .results-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .result-value {
+            font-size: 3em;
+            font-weight: 700;
+            color: #4facfe;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .result-label {
+            text-align: center;
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .assumptions {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .assumptions h3 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        .assumptions ul {
+            color: #856404;
+            padding-left: 20px;
+        }
+
+        .info-tooltip {
+            position: relative;
+            display: inline-block;
+            background: #4facfe;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            text-align: center;
+            line-height: 20px;
+            margin-left: 5px;
+            cursor: help;
+        }
+
+        .tooltip-text {
+            visibility: hidden;
+            width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -125px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+
+        .info-tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .calculator-section {
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+            
+            .study-type-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Clinical Research Sample Size Calculator</h1>
+            <p>Determine appropriate sample sizes for your clinical studies</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="calculator-section">
+                <div class="study-type-selector">
+                    <label>Select Study Type:</label>
+                    <div class="study-type-buttons">
+                        <button class="study-btn active" data-type="twoSample">Two Sample Comparison</button>
+                        <button class="study-btn" data-type="oneSample">One Sample Test</button>
+                        <button class="study-btn" data-type="proportion">Proportion Comparison</button>
+                        <button class="study-btn" data-type="survival">Survival Analysis</button>
+                    </div>
+                </div>
+
+                <form id="calculatorForm">
+                    <!-- Two Sample Comparison Form -->
+                    <div id="twoSampleForm" class="study-form">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Effect Size (Cohen's d) <span class="info-tooltip">?<span class="tooltip-text">Standardized difference between groups. Small: 0.2, Medium: 0.5, Large: 0.8</span></span></label>
+                                <input type="number" id="effectSize" step="0.1" value="0.5" min="0.1">
+                            </div>
+                            <div class="input-group">
+                                <label>Power (1-β) <span class="info-tooltip">?<span class="tooltip-text">Probability of detecting a true effect. Common values: 0.8 (80%) or 0.9 (90%)</span></span></label>
+                                <select id="power">
+                                    <option value="0.8">80% (0.8)</option>
+                                    <option value="0.9">90% (0.9)</option>
+                                    <option value="0.95">95% (0.95)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Significance Level (α) <span class="info-tooltip">?<span class="tooltip-text">Probability of Type I error. Common value: 0.05 (5%)</span></span></label>
+                                <select id="alpha">
+                                    <option value="0.05">5% (0.05)</option>
+                                    <option value="0.01">1% (0.01)</option>
+                                    <option value="0.10">10% (0.10)</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Test Type</label>
+                                <select id="testType">
+                                    <option value="two-tailed">Two-tailed</option>
+                                    <option value="one-tailed">One-tailed</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>Allocation Ratio (Control:Treatment) <span class="info-tooltip">?<span class="tooltip-text">Ratio of control to treatment group sizes. 1:1 means equal groups</span></span></label>
+                            <select id="allocationRatio">
+                                <option value="1">1:1 (Equal groups)</option>
+                                <option value="2">2:1 (2 control : 1 treatment)</option>
+                                <option value="0.5">1:2 (1 control : 2 treatment)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- One Sample Form -->
+                    <div id="oneSampleForm" class="study-form" style="display: none;">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Effect Size (Cohen's d)</label>
+                                <input type="number" id="oneSampleEffectSize" step="0.1" value="0.5" min="0.1">
+                            </div>
+                            <div class="input-group">
+                                <label>Power (1-β)</label>
+                                <select id="oneSamplePower">
+                                    <option value="0.8">80% (0.8)</option>
+                                    <option value="0.9">90% (0.9)</option>
+                                    <option value="0.95">95% (0.95)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Significance Level (α)</label>
+                                <select id="oneSampleAlpha">
+                                    <option value="0.05">5% (0.05)</option>
+                                    <option value="0.01">1% (0.01)</option>
+                                    <option value="0.10">10% (0.10)</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Test Type</label>
+                                <select id="oneSampleTestType">
+                                    <option value="two-tailed">Two-tailed</option>
+                                    <option value="one-tailed">One-tailed</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Proportion Comparison Form -->
+                    <div id="proportionForm" class="study-form" style="display: none;">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Control Group Proportion (p1)</label>
+                                <input type="number" id="p1" step="0.01" value="0.3" min="0.01" max="0.99">
+                            </div>
+                            <div class="input-group">
+                                <label>Treatment Group Proportion (p2)</label>
+                                <input type="number" id="p2" step="0.01" value="0.5" min="0.01" max="0.99">
+                            </div>
+                        </div>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Power (1-β)</label>
+                                <select id="proportionPower">
+                                    <option value="0.8">80% (0.8)</option>
+                                    <option value="0.9">90% (0.9)</option>
+                                    <option value="0.95">95% (0.95)</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Significance Level (α)</label>
+                                <select id="proportionAlpha">
+                                    <option value="0.05">5% (0.05)</option>
+                                    <option value="0.01">1% (0.01)</option>
+                                    <option value="0.10">10% (0.10)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>Allocation Ratio (Control:Treatment)</label>
+                            <select id="proportionAllocationRatio">
+                                <option value="1">1:1 (Equal groups)</option>
+                                <option value="2">2:1 (2 control : 1 treatment)</option>
+                                <option value="0.5">1:2 (1 control : 2 treatment)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Survival Analysis Form -->
+                    <div id="survivalForm" class="study-form" style="display: none;">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Control Group Median Survival (months)</label>
+                                <input type="number" id="controlMedian" step="1" value="12" min="1">
+                            </div>
+                            <div class="input-group">
+                                <label>Treatment Group Median Survival (months)</label>
+                                <input type="number" id="treatmentMedian" step="1" value="18" min="1">
+                            </div>
+                        </div>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Accrual Period (months)</label>
+                                <input type="number" id="accrualPeriod" step="1" value="24" min="1">
+                            </div>
+                            <div class="input-group">
+                                <label>Follow-up Period (months)</label>
+                                <input type="number" id="followupPeriod" step="1" value="12" min="1">
+                            </div>
+                        </div>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Power (1-β)</label>
+                                <select id="survivalPower">
+                                    <option value="0.8">80% (0.8)</option>
+                                    <option value="0.9">90% (0.9)</option>
+                                    <option value="0.95">95% (0.95)</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Significance Level (α)</label>
+                                <select id="survivalAlpha">
+                                    <option value="0.05">5% (0.05)</option>
+                                    <option value="0.01">1% (0.01)</option>
+                                    <option value="0.10">10% (0.10)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="calculate-btn" onclick="calculateSampleSize()">Calculate Sample Size</button>
+                </form>
+            </div>
+
+            <div class="results-section">
+                <div class="results-card">
+                    <div class="result-label">Required Sample Size Per Group</div>
+                    <div class="result-value" id="sampleSizeResult">--</div>
+                    <div style="text-align: center;">
+                        <div><strong>Total Sample Size: <span id="totalSampleSize">--</span></strong></div>
+                    </div>
+                </div>
+
+                <div class="assumptions" id="assumptions" style="display: none;">
+                    <h3>Assumptions & Notes</h3>
+                    <ul id="assumptionsList">
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Z-scores for common significance levels and power values
+        const zScores = {
+            alpha: {
+                0.05: { 'two-tailed': 1.96, 'one-tailed': 1.645 },
+                0.01: { 'two-tailed': 2.576, 'one-tailed': 2.326 },
+                0.10: { 'two-tailed': 1.645, 'one-tailed': 1.282 }
+            },
+            power: {
+                0.8: 0.842,
+                0.9: 1.282,
+                0.95: 1.645
+            }
+        };
+
+        // Study type switcher
+        document.querySelectorAll('.study-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active class from all buttons
+                document.querySelectorAll('.study-btn').forEach(b => b.classList.remove('active'));
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                // Hide all forms
+                document.querySelectorAll('.study-form').forEach(form => form.style.display = 'none');
+                
+                // Show selected form
+                const formId = this.dataset.type + 'Form';
+                document.getElementById(formId).style.display = 'block';
+                
+                // Clear results
+                document.getElementById('sampleSizeResult').textContent = '--';
+                document.getElementById('totalSampleSize').textContent = '--';
+                document.getElementById('assumptions').style.display = 'none';
+            });
+        });
+
+        function calculateSampleSize() {
+            const activeStudyType = document.querySelector('.study-btn.active').dataset.type;
+            
+            let result;
+            switch(activeStudyType) {
+                case 'twoSample':
+                    result = calculateTwoSample();
+                    break;
+                case 'oneSample':
+                    result = calculateOneSample();
+                    break;
+                case 'proportion':
+                    result = calculateProportion();
+                    break;
+                case 'survival':
+                    result = calculateSurvival();
+                    break;
+            }
+            
+            displayResults(result);
+        }
+
+        function calculateTwoSample() {
+            const effectSize = parseFloat(document.getElementById('effectSize').value);
+            const power = parseFloat(document.getElementById('power').value);
+            const alpha = parseFloat(document.getElementById('alpha').value);
+            const testType = document.getElementById('testType').value;
+            const allocationRatio = parseFloat(document.getElementById('allocationRatio').value);
+            
+            const zAlpha = zScores.alpha[alpha][testType];
+            const zBeta = zScores.power[power];
+            
+            // Formula: n = 2 * (zα + zβ)² / d²
+            const nEqual = 2 * Math.pow(zAlpha + zBeta, 2) / Math.pow(effectSize, 2);
+            
+            // Adjust for unequal allocation
+            const k = allocationRatio;
+            const nTreatment = Math.ceil(nEqual * (1 + 1/k) / 2);
+            const nControl = Math.ceil(nTreatment * k);
+            
+            return {
+                perGroup: allocationRatio === 1 ? Math.ceil(nEqual / 2) : `Control: ${nControl}, Treatment: ${nTreatment}`,
+                total: allocationRatio === 1 ? Math.ceil(nEqual) : nControl + nTreatment,
+                assumptions: [
+                    'Normal distribution of outcome variable',
+                    'Equal variances between groups',
+                    'Independent observations',
+                    `Effect size (Cohen's d) = ${effectSize}`,
+                    `Power = ${(power * 100).toFixed(0)}%`,
+                    `Significance level = ${(alpha * 100).toFixed(1)}%`
+                ]
+            };
+        }
+
+        function calculateOneSample() {
+            const effectSize = parseFloat(document.getElementById('oneSampleEffectSize').value);
+            const power = parseFloat(document.getElementById('oneSamplePower').value);
+            const alpha = parseFloat(document.getElementById('oneSampleAlpha').value);
+            const testType = document.getElementById('oneSampleTestType').value;
+            
+            const zAlpha = zScores.alpha[alpha][testType];
+            const zBeta = zScores.power[power];
+            
+            // Formula: n = (zα + zβ)² / d²
+            const n = Math.ceil(Math.pow(zAlpha + zBeta, 2) / Math.pow(effectSize, 2));
+            
+            return {
+                perGroup: n,
+                total: n,
+                assumptions: [
+                    'Normal distribution of outcome variable',
+                    'Independent observations',
+                    `Effect size (Cohen's d) = ${effectSize}`,
+                    `Power = ${(power * 100).toFixed(0)}%`,
+                    `Significance level = ${(alpha * 100).toFixed(1)}%`
+                ]
+            };
+        }
+
+        function calculateProportion() {
+            const p1 = parseFloat(document.getElementById('p1').value);
+            const p2 = parseFloat(document.getElementById('p2').value);
+            const power = parseFloat(document.getElementById('proportionPower').value);
+            const alpha = parseFloat(document.getElementById('proportionAlpha').value);
+            const allocationRatio = parseFloat(document.getElementById('proportionAllocationRatio').value);
+            
+            const zAlpha = zScores.alpha[alpha]['two-tailed'];
+            const zBeta = zScores.power[power];
+            
+            // Pooled proportion
+            const pPooled = (p1 + p2) / 2;
+            
+            // Formula for equal groups: n = [zα√(2p̄(1-p̄)) + zβ√(p1(1-p1) + p2(1-p2))]² / (p1-p2)²
+            const numerator = Math.pow(
+                zAlpha * Math.sqrt(2 * pPooled * (1 - pPooled)) + 
+                zBeta * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2)), 2
+            );
+            const denominator = Math.pow(p1 - p2, 2);
+            
+            const nEqual = numerator / denominator;
+            
+            // Adjust for unequal allocation
+            const k = allocationRatio;
+            const nTreatment = Math.ceil(nEqual * (1 + 1/k) / 2);
+            const nControl = Math.ceil(nTreatment * k);
+            
+            return {
+                perGroup: allocationRatio === 1 ? Math.ceil(nEqual / 2) : `Control: ${nControl}, Treatment: ${nTreatment}`,
+                total: allocationRatio === 1 ? Math.ceil(nEqual) : nControl + nTreatment,
+                assumptions: [
+                    'Binary outcome variable',
+                    'Independent observations',
+                    `Control group proportion = ${(p1 * 100).toFixed(1)}%`,
+                    `Treatment group proportion = ${(p2 * 100).toFixed(1)}%`,
+                    `Absolute difference = ${(Math.abs(p2 - p1) * 100).toFixed(1)}%`,
+                    `Power = ${(power * 100).toFixed(0)}%`,
+                    `Significance level = ${(alpha * 100).toFixed(1)}%`
+                ]
+            };
+        }
+
+        function calculateSurvival() {
+            const controlMedian = parseFloat(document.getElementById('controlMedian').value);
+            const treatmentMedian = parseFloat(document.getElementById('treatmentMedian').value);
+            const accrualPeriod = parseFloat(document.getElementById('accrualPeriod').value);
+            const followupPeriod = parseFloat(document.getElementById('followupPeriod').value);
+            const power = parseFloat(document.getElementById('survivalPower').value);
+            const alpha = parseFloat(document.getElementById('survivalAlpha').value);
+            
+            const zAlpha = zScores.alpha[alpha]['two-tailed'];
+            const zBeta = zScores.power[power];
+            
+            // Convert median survival to hazard rates (assuming exponential distribution)
+            const lambda1 = Math.log(2) / controlMedian; // Control group hazard rate
+            const lambda2 = Math.log(2) / treatmentMedian; // Treatment group hazard rate
+            const hazardRatio = lambda2 / lambda1;
+            
+            // Probability of event during study period (rough approximation)
+            const studyDuration = accrualPeriod + followupPeriod;
+            const probEvent = 1 - Math.exp(-lambda1 * (studyDuration / 2)); // Average exposure time
+            
+            // Schoenfeld formula for survival studies
+            const d = 4 * Math.pow(zAlpha + zBeta, 2) / Math.pow(Math.log(hazardRatio), 2);
+            const n = Math.ceil(d / (2 * probEvent));
+            
+            return {
+                perGroup: Math.ceil(n / 2),
+                total: n,
+                assumptions: [
+                    'Exponential survival distribution',
+                    'Proportional hazards assumption',
+                    'Uniform accrual over accrual period',
+                    `Hazard ratio = ${hazardRatio.toFixed(2)}`,
+                    `Control median survival = ${controlMedian} months`,
+                    `Treatment median survival = ${treatmentMedian} months`,
+                    `Estimated probability of event = ${(probEvent * 100).toFixed(1)}%`,
+                    `Power = ${(power * 100).toFixed(0)}%`,
+                    `Significance level = ${(alpha * 100).toFixed(1)}%`
+                ]
+            };
+        }
+
+        function displayResults(result) {
+            document.getElementById('sampleSizeResult').textContent = result.perGroup;
+            document.getElementById('totalSampleSize').textContent = result.total;
+            
+            const assumptionsList = document.getElementById('assumptionsList');
+            assumptionsList.innerHTML = '';
+            result.assumptions.forEach(assumption => {
+                const li = document.createElement('li');
+                li.textContent = assumption;
+                assumptionsList.appendChild(li);
+            });
+            
+            document.getElementById('assumptions').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
